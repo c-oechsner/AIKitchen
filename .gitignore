@@ -1,0 +1,31 @@
+# credentials and local config — copy the *.example counterparts and fill in
+.env
+.env.local
+.env.*.local
+
+# generated LLM agent script (created by the web frontend or setup_default_preset.py)
+ros2_orchestration/scripts/generated_agents.py
+
+# generated Ollama modelfiles
+ros2_orchestration/models/agent_models/
+
+# SQLite databases (kitchenDB.db contains app config and IS committed;
+# database.db is an unused leftover)
+ros2_orchestration/frontend-project/backend/database.db
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+*.so
+
+# IDE
+.vscode/
+.idea/
+*.swp
