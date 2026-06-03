@@ -1,0 +1,480 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+}
+
+/* Design tokens (CSS variables) */
+:root {
+    /* button sizing (responsive for desktop widths)
+         - clamp(min, preferred, max) lets the UI scale with viewport while
+             allowing components to override via inline --cp-btn-size. */
+    --cp-btn-size: 4em;
+    /* single source of truth */
+    --cp-gap: calc(var(--cp-btn-size) * 0.15);
+
+    /* colors */
+    --cp-bg: #0d1117;
+    --cp-border: #30363d;
+    --cp-text: #f0f6fc;
+    --cp-muted: #7d8590;
+    --cp-accent: #21262d;
+    --cp-accent-text: #f0f6fc;
+    --cp-ring: rgba(96, 165, 250, 0.5);
+
+    /* control-pad specifics */
+    --cp-cross-bg: rgba(255, 255, 255, 0.1);
+
+    /* cross thickness should be proportional to button size, not container width
+         keep it slightly smaller than button size so buttons sit comfortably on top */
+    --cp-cross-thickness: calc(var(--cp-btn-size) * 0.85);
+    --cp-cross-inset: 0;
+
+    /* button gradient stops (reverted to gray theme) */
+    --cp-blue-top: #3b82f6;
+    --cp-blue-bottom: #2563eb;
+    --cp-gray-top: #6b7280;
+    --cp-gray-bottom: #4b5563;
+
+    /* info/kbd */
+    --cp-info-bg: #c8cbce;
+    --cp-info-border: #e5e7eb;
+    --cp-info-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    --cp-kbd-bg: #111827;
+    --cp-kbd-fg: #ffffff;
+
+    /* radii */
+    --cp-radius-sm: 6px;
+    --cp-radius-md: 10px;
+    --cp-radius-lg: 16px;
+
+    /* spacing */
+    --cp-space-xs: 4px;
+    --cp-space-sm: 8px;
+    --cp-space-md: 12px;
+    --cp-space-lg: 16px;
+
+    --cp-arrow-tip: 28%;
+    /* how far the tip intrudes (bigger = sharper tip) */
+    --cp-arrow-neck: 32%;
+    /* tail thickness (smaller = thinner tail) */
+}
+
+/* Responsive tweaks for desktop-only scaling */
+@media (min-width: 1200px) {
+    :root {
+        /* slightly larger buttons on very wide screens */
+        --cp-btn-size: clamp(80px, 5.8vw, 140px);
+        --cp-gap: calc(var(--cp-btn-size) * 0.32);
+    }
+}
+
+/* Surface padding scales with button size to keep visual balance */
+.cp-surface {
+    padding: calc(var(--cp-space-lg) + (var(--cp-btn-size) - 72px) * 0.06);
+}
+
+/* New semantic variables for button visuals (single source of truth) */
+:root {
+    --cp-btn-text: #ffffff;
+    --cp-btn-primary-top: var(--cp-blue-top);
+    --cp-btn-primary-bottom: var(--cp-blue-bottom);
+    --cp-btn-gray-top: var(--cp-gray-top);
+    --cp-btn-gray-bottom: var(--cp-gray-bottom);
+
+    --cp-btn-glow-primary: 0 10px 24px rgba(37, 99, 235, 0.35);
+    --cp-btn-glow-gray: 0 10px 24px rgba(96, 165, 250, 0.20);
+    --cp-btn-glow-default: 0 6px 16px rgba(0, 0, 0, .10);
+
+    --cp-btn-active-inset: inset 0 2px 6px rgba(0, 0, 0, .22);
+    --cp-btn-idle-inset: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+/* Button text color overrides for white background */
+.cp-body .cp-btn {
+    color: #1f2937 !important;
+    /* Dark text for white background */
+}
+
+.cp-body .cp-btn--primary,
+.cp-body .cp-btn--gray {
+    color: #ffffff;
+    /* Keep white text on colored buttons */
+}
+
+@layer base {
+    :focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--cp-ring);
+    }
+}
+
+.record-panel-header {
+    background-color: #009440
+}
+
+@layer components {
+    .cp-surface {
+        background: #ffffff;
+        color: #1f2937;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .cp-rounded {
+        border-radius: 8px;
+    }
+
+    /* Connected cross background (plus sign behind the grid) */
+    .cp-cross {
+        position: relative;
+        overflow: visible;
+        /* padding for the decorative cross area should be proportional to buttons */
+        padding: calc(var(--cp-btn-size) * 0.14);
+    }
+
+    .cp-cross::before,
+    .cp-cross::after {
+        content: "";
+        position: absolute;
+        background: var(--cp-cross-bg);
+        border-radius: var(--cp-radius-md);
+        pointer-events: none;
+        /* purely decorative */
+        z-index: 0;
+        box-sizing: border-box;
+    }
+
+    /* horizontal arm */
+    .cp-cross::before {
+        left: var(--cp-cross-inset);
+        right: var(--cp-cross-inset);
+        top: 50%;
+        height: clamp(36px, var(--cp-cross-thickness), 240px);
+        transform: translateY(-50%);
+    }
+
+    /* vertical arm */
+    .cp-cross::after {
+        top: var(--cp-cross-inset);
+        bottom: var(--cp-cross-inset);
+        left: 50%;
+        width: clamp(36px, var(--cp-cross-thickness), 240px);
+        transform: translateX(-50%);
+    }
+
+    /* ensure the buttons sit above the decorative arms */
+    .cp-cross .cp-grid {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Modern pad layout - cleaner, more space efficient */
+    .cp-modern-pad {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(var(--cp-gap) * 1.0);
+        padding: calc(var(--cp-btn-size) * 0.1);
+        background: transparent;
+        border-radius: var(--cp-radius-md);
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    .cp-btn-row {
+        display: flex;
+        gap: calc(var(--cp-gap) * 1.2);
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cp-btn-center-top,
+    .cp-btn-center-bottom {
+        margin: 0;
+    }
+
+    /* Cross container for modern layout */
+    .cp-cross-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: var(--cp-space-md);
+        width: 100%;
+    }
+
+    /* Green header like record container */
+    .cp-header {
+        background: #009440;
+        margin: 0;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px 8px 0 0;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .cp-body {
+        padding: 24px;
+        width: 100%;
+        flex: 1;
+        background: #ffffff;
+        border-radius: 0 0 8px 8px;
+        color: #1f2937;
+    }
+
+    /* Ensure pad surface has proper structure matching record container */
+    .cp-surface {
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        min-height: 100%;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .cp-btn {
+        position: relative;
+    }
+
+    .cp-btn {
+        /* size controlled by --cp-btn-size (can be set per-pad by JS or overridden by callers) */
+        width: var(--cp-btn-size);
+        height: var(--cp-btn-size);
+        font-size: calc(var(--cp-btn-size) * 0.32);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--cp-radius-md);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        transition: all 0.15s ease;
+    }
+
+    /* Improved button design with better visibility */
+    .cp-btn--arrow {
+        border-radius: var(--cp-radius-md);
+        box-shadow:
+            0 2px 8px rgba(0, 0, 0, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .cp-btn--arrow:hover {
+        transform: translateY(-1px);
+        box-shadow:
+            0 4px 12px rgba(0, 0, 0, 0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .cp-btn--arrow:active,
+    .cp-btn--arrow[data-active="true"] {
+        transform: translateY(0);
+        box-shadow:
+            0 1px 4px rgba(0, 0, 0, 0.2),
+            inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* No forced max-height here — grid minmax and minHeight control sizing */
+
+    /* Primary and gray themed buttons: background gradients, transitions, and unified active/hover styles */
+    .cp-btn--primary {
+        background: linear-gradient(180deg, var(--cp-btn-primary-top), var(--cp-btn-primary-bottom));
+        color: var(--cp-btn-text);
+        box-shadow: var(--cp-btn-glow-default), var(--cp-btn-idle-inset);
+        transition: transform .04s ease, box-shadow .12s ease, filter .12s ease, background .12s ease;
+        user-select: none;
+        cursor: pointer;
+    }
+
+    .cp-btn--gray {
+        background: linear-gradient(180deg, var(--cp-btn-gray-top), var(--cp-btn-gray-bottom));
+        color: var(--cp-btn-text);
+        box-shadow: var(--cp-btn-glow-default), var(--cp-btn-idle-inset);
+        transition: transform .04s ease, box-shadow .12s ease, filter .12s ease, background .12s ease;
+        user-select: none;
+        cursor: pointer;
+    }
+
+    .cp-btn--primary[data-active="true"],
+    .cp-btn--primary:hover {
+        box-shadow: var(--cp-btn-glow-primary), var(--cp-btn-active-inset);
+        transform: translateY(1px) scale(0.985);
+    }
+
+    .cp-btn--gray[data-active="true"],
+    .cp-btn--gray:hover {
+        box-shadow: var(--cp-btn-glow-gray), var(--cp-btn-active-inset);
+        transform: translateY(1px) scale(0.985);
+    }
+
+    .cp-surface[data-active="true"] {
+        outline: 3px solid rgba(255, 0, 0, 0.85);
+        outline-offset: 4px;
+        box-shadow: 0 10px 22px rgba(0, 0, 0, .12);
+    }
+
+    /* Brighten cross when active */
+    .cp-surface[data-active="true"] .cp-cross::before,
+    .cp-surface[data-active="true"] .cp-cross::after {
+        filter: brightness(1.04);
+    }
+
+    /* Unified “pressed/active” feel for keyboard & pointer */
+    .cp-btn[data-active="true"] {
+        transform: translateY(1px);
+        filter: brightness(0.98);
+    }
+}
+
+/* Enhanced responsiveness for control pads in constrained layouts */
+.control-provider-grid .cp-surface {
+    /* Conservative button sizes that ensure containment */
+    --cp-btn-size: min(var(--cp-btn-size), 70px);
+    /* Proportional gaps that scale with button size */
+    --cp-gap: max(6px, calc(var(--cp-btn-size) * 0.12));
+    /* Maintain consistent styling with record container */
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+/* Responsive adjustments for control pads */
+@media (max-width: 768px) {
+    .control-provider-grid .cp-surface {
+        --cp-btn-size: min(50px, 10vw);
+        --cp-gap: 5px;
+        padding: var(--cp-space-sm);
+    }
+}
+
+/* Better space utilization for pad containers */
+.control-provider-grid .jog-container .cp-surface,
+.control-provider-grid .rot-container .cp-surface {
+    /* Ensure cross fits properly within container */
+    --cp-cross-thickness: min(calc(var(--cp-btn-size) * 0.65), 50px);
+    /* Better visual balance */
+    --cp-space-md: max(6px, calc(var(--cp-btn-size) * 0.1));
+}
+
+/* Constrain cross to fit properly */
+.control-provider-grid .cp-cross {
+    /* Ensure cross doesn't overflow */
+    max-width: calc(100% - 20px);
+    max-height: calc(100% - 20px);
+    margin: 10px auto;
+    /* Enhanced visual styling but contained */
+    background: linear-gradient(145deg, #d1d1d1, #a8a8a8);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.1),
+        0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.control-provider-grid .cp-cross::before {
+    height: min(clamp(24px, var(--cp-cross-thickness), 50px), 45px);
+    background: linear-gradient(90deg, #c0c0c0, #e0e0e0, #c0c0c0);
+}
+
+.control-provider-grid .cp-cross::after {
+    width: min(clamp(24px, var(--cp-cross-thickness), 50px), 45px);
+    background: linear-gradient(0deg, #c0c0c0, #e0e0e0, #c0c0c0);
+}
+
+/* Enhanced button styling for better visual appeal but contained */
+.control-provider-grid .cp-btn {
+    /* Subtle styling that doesn't cause overflow */
+    box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.15),
+        0 1px 2px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: all 0.15s ease;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.control-provider-grid .cp-btn:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.2),
+        0 2px 4px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.control-provider-grid .cp-btn:active,
+.control-provider-grid .cp-btn[data-active="true"] {
+    transform: translateY(1px);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.15),
+        inset 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Ensure focus ring is always visible */
+.control-provider-grid .cp-surface {
+    /* Remove margin for consistency */
+    margin: 0;
+}
+
+.control-provider-grid .cp-surface[data-active="true"] {
+    /* Ensure focus ring is visible and prominent but maintains border style */
+    box-shadow:
+        0 1px 3px 0 rgba(0, 0, 0, 0.1),
+        0 1px 2px 0 rgba(0, 0, 0, 0.06),
+        0 0 0 2px #3b82f6;
+    border-color: #3b82f6;
+}
+
+/* Mobile responsiveness for control provider */
+@media (max-width: 768px) {
+    .control-provider-grid {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto auto 1fr !important;
+        padding: 12px !important;
+        gap: 12px !important;
+    }
+
+    .jog-container {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    .rot-container {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+    }
+
+    .record-container {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+    }
+}
+
+/* Large screens - optimize for more space but stay contained */
+@media (min-width: 1200px) {
+    .control-provider-grid {
+        grid-template-columns: minmax(280px, clamp(280px, 30vw, 400px)) 1fr !important;
+        padding: 18px !important;
+        gap: 18px !important;
+    }
+
+    .control-provider-grid .cp-surface {
+        --cp-btn-size: min(var(--cp-btn-size), 85px);
+        /* Maintain consistent styling */
+        padding: 0;
+    }
+}

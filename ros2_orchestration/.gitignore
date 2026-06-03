@@ -1,0 +1,34 @@
+# Build and install artifacts
+build/
+install/
+log/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# CMake and colcon artifacts
+CMakeLists.txt.user
+CTestTestfile.cmake
+cmake_install.cmake
+colcon_command_prefix_setup.sh
+
+# ROS 2 launch/session files
+*.launch.py~
+*.launch~
+*.test.py~
+
+# Editor/IDE settings
+.vscode/
+.idea/
+*.swp
+*~
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Colcon/rosdep logs
+.colcon/
+.rosinstall

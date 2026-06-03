@@ -1,0 +1,6 @@
+FROM llama3.2
+PARAMETER temperature 0.2
+PARAMETER num_ctx 128000
+SYSTEM """
+Hello! How can I assist you today?
+"""

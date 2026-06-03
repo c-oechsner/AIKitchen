@@ -1,0 +1,5 @@
+repositories:
+    ros2_custom_messages:
+        type: git
+        url: https://gitlab.lrz.de/robo/ros2/ros2_custom_messages.git
+        version: main

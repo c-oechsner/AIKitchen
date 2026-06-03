@@ -1,0 +1,100 @@
+CONFIG:
+  "1":
+    ip_carriage: "10.163.18.230"
+    port_carriage: 5001
+    ip_lift: "10.163.18.231"
+    port_lift: 5001
+  "2":
+    ip_carriage: "10.163.18.232"
+    port_carriage: 5001
+    ip_lift: "10.163.18.233"
+    port_lift: 5001
+  defaults:
+    carriage:
+      acc: 14000000
+      dec: 14000000
+      stop: 100000000
+      speed_default: 27500000
+      speed_min: 1000000
+      speed_max: 27500000
+      speed_threshold: 3000
+      count_to_meter: 104249999
+      position_tolerance: 500000
+      commands:
+        limit_zero_IB: 3
+    lift:
+      acc: 10000000
+      dec: 10000000
+      stop: 100000000
+      speed_default: 1000000
+      speed_min: 1000000
+      speed_max: 5000000
+      speed_threshold: 7000
+      position_tolerance: 300000
+      position_min: 1992290000
+      position_max: 2026860711
+      commands:
+        limit_min_IB: 8
+        limit_max_IB: 7
+
+CONFIG_STATUS:
+  AmplifierStatus:
+    type: "str"
+    position: [0, 3]
+  IsServoEnabled:
+    type: "bool"
+    position: [4]
+  ReferenceMode:
+    type: "bool"
+    position: [5]
+  IsMotorFault:
+    type: "bool"
+    position: [6]
+  IsHomingOrCaptureSequenceActive:
+    type: "bool"
+    position: [7]
+  ProfilerMotionMode:
+    type: "str"
+    position: []
+  IsUserProgramRunning:
+    type: "bool"
+    position: [12]
+  IsCurrentLimitOn:
+    type: "bool"
+    position: [13]
+  IsSafetyInput1On:
+    type: "bool"
+    position: [14]
+  IsSafetyInput2On:
+    type: "bool"
+    position: [15]
+  RecorderStatus:
+    type: "str"
+    position: []
+  IsTargetReached:
+    type: "bool"
+    position: [18]
+  HallState:
+    type: "str"
+    position: []
+  SafeTorqueOffDiagnosticsError:
+    type: "str"
+    position: []
+  ProfilerStoppedDueToSwitch:
+    type: "bool"
+    position: [28]
+  IsMotorOn:
+    type: "bool"
+    position: [22]
+  IsMoving:
+    type: "bool"
+    position: [23]
+
+ELMO_STATUS:
+    Error: -1
+    Idle: 0
+    Moving: 1
+    Idle_Success: 2
+    Interrupted: 3
+    Cmd_error: 98
+    Dev_error: 99

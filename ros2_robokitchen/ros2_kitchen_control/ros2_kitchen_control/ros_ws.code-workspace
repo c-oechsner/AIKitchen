@@ -1,0 +1,60 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../../ros-movement-control"
+		}
+	],
+	"settings": {
+		"python.autoComplete.extraPaths": [
+			"/home/ra45wuy/ros_ws/install/test1/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/rqt_joint_trajectory_controller/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/rqt_controller_manager/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros_gz_sim/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros_gz_bridge/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros_gz_interfaces/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros2controlcli/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros2_kitchen_control/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros2_controllers_test_nodes/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/controller_manager/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/generate_parameter_module_example/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/cmake_generate_parameter_module_example/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/my_python_pkg/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/kitchen_interfaces/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/hand_eye_calibration/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/generate_parameter_library_py/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/demo_hri/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/controller_manager_msgs/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/control_msgs/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/apriltag_msgs/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/apriltag/lib/python3.12/site-packages",
+			"/opt/ros/jazzy/lib/python3.12/site-packages"
+		],
+		"python.analysis.extraPaths": [
+			"/home/ra45wuy/ros_ws/install/test1/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/rqt_joint_trajectory_controller/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/rqt_controller_manager/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros_gz_sim/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros_gz_bridge/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros_gz_interfaces/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros2controlcli/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros2_kitchen_control/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/ros2_controllers_test_nodes/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/controller_manager/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/generate_parameter_module_example/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/cmake_generate_parameter_module_example/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/my_python_pkg/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/kitchen_interfaces/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/hand_eye_calibration/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/generate_parameter_library_py/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/demo_hri/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/controller_manager_msgs/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/control_msgs/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/apriltag_msgs/lib/python3.12/site-packages",
+			"/home/ra45wuy/ros_ws/install/apriltag/lib/python3.12/site-packages",
+			"/opt/ros/jazzy/lib/python3.12/site-packages"
+		]
+	}
+}
