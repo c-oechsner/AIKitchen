@@ -331,6 +331,19 @@ export const restartRoslaunch = async () => {
     return response.json();
 };
 
+// Create Ollama models for agents
+export const createAgentModels = async (selectedAgents) => {
+    const response = await fetch(`${API_BASE_URL}/save-to-disk/create-agent-models`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ selectedAgents }),
+    });
+    if (!response.ok) {
+        throw new Error('Failed to create Ollama agent models');
+    }
+    return response.json();
+};
+
 // Save tools to Python files
 export const saveToolsToDisk = async (tools, outputDir) => {
     const response = await fetch(`${API_BASE_URL}/save-to-disk/tools`, {

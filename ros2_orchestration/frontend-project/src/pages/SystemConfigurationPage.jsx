@@ -11,12 +11,13 @@ import {
     fetchPresetById,
     updatePreset,
     saveAgentsToDisk,
+    createAgentModels,
     saveSystemPromptToDisk,
     addSystemPrompt,
     updatePresetAgents,
     restartRoslaunch,
     saveToolsToDisk,
-    fetchAllTools, // Import the new function
+    fetchAllTools,
 } from '../services/api';
 import { ExecutionLog } from '../components/Shared/ExecutionLog';
 
@@ -151,22 +152,27 @@ export const SystemConfigurationPage = ({ agents }) => {
             addLogMessage(`Tools saved successfully to: ${toolsResponse.outputDir}`);
 
             // Step 2: Save agents to disk
-            addLogMessage('Saving agents to disk...');
-            const selectedAgentsObject = agents.reduce((acc, agent) => {
-                if (selectedAgents.includes(agent.id)) {
-                    acc[agent.name] = agent.selectedTools || []; // Ensure tools is an array
-                }
-                return acc;
-            }, {});
-            const agentsResponse = await saveAgentsToDisk(selectedAgentsObject, 'generated_agents.py', selectedPrompt?.prompt || '');
-            addLogMessage(`Agents saved successfully to: ${agentsResponse.filePath}`);
-
-            // Step 3: Save system prompt to disk
-            addLogMessage('Saving system prompt to disk...');
             const selectedPrompt = systemPrompts.find((prompt) => prompt.id === presetSystemPrompt);
             if (!selectedPrompt) {
                 throw new Error('Selected system prompt not found.');
             }
+            addLogMessage('Saving agents to disk...');
+            const selectedAgentsObject = agents.reduce((acc, agent) => {
+                if (selectedAgents.includes(agent.id)) {
+                    acc[agent.name] = agent.selectedTools || [];
+                }
+                return acc;
+            }, {});
+            const agentsResponse = await saveAgentsToDisk(selectedAgentsObject, 'generated_agents.py', selectedPrompt.prompt);
+            addLogMessage(`Agents saved successfully to: ${agentsResponse.filePath}`);
+
+            // Step 2b: Create Ollama models for each agent
+            addLogMessage('Creating Ollama models for agents (this may take a moment)...');
+            const modelsResponse = await createAgentModels(selectedAgentsObject);
+            addLogMessage(`Ollama models ready: ${modelsResponse.modelFiles.map(m => m.agentName).join(', ')}`);
+
+            // Step 3: Save system prompt to disk
+            addLogMessage('Saving system prompt to disk...');
             const promptResponse = await saveSystemPromptToDisk(selectedPrompt);
             addLogMessage(`System prompt saved successfully to: ${promptResponse.filePath}`);
 
@@ -178,7 +184,7 @@ export const SystemConfigurationPage = ({ agents }) => {
             setExecutionStatus('success');
             addLogMessage('Configuration save process completed successfully.');
         } catch (error) {
-            addLogMessage('An error occurred while saving configuration to disk.');
+            addLogMessage(`Error: ${error.message}`);
             console.error('Error:', error);
             setExecutionStatus('failure');
         } finally {

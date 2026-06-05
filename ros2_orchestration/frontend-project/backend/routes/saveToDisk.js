@@ -116,10 +116,14 @@ from ros2_orchestration.agent_interface.registry import tool_description
  * @param {Array<string>} tools - List of tools to register for the agent.
  * @returns {string} - Python code for the agent class.
  */
+// Strip trailing "Agent" so "CookingAgent" → "cooking", "Light" → "light"
+const agentSlug = (name) => name.replace(/Agent$/i, '').toLowerCase();
+
 const generateAgentClass = (agentName, tools) => {
-  const className = `${agentName}Agent`;
+  const className = agentName.endsWith('Agent') ? agentName : `${agentName}Agent`;
+  const slug = agentSlug(agentName);
   const toolsRegistration = tools
-    .map((tool) => `            ${tool.source}.${tool.name}`) // Indent each tool for proper formatting
+    .map((tool) => `            ${tool.source}.${tool.name}`)
     .join(',\n');
 
   return `
@@ -133,21 +137,21 @@ ${toolsRegistration}
     @tool_description({
         'type': 'function',
         'function': {
-            'name': 'call_${agentName.toLowerCase()}_agent',
-            'description': 'Forward any ${agentName.toLowerCase()} request to the ${agentName.toLowerCase()} agent.',
+            'name': 'call_${slug}_agent',
+            'description': 'Forward ${slug}-related requests to the ${slug} agent. Only call this for ${slug} tasks, not for unrelated requests.',
             'parameters': {
                 'type': 'object',
                 'required': ['utterance'],
                 'properties': {
                     'utterance': {
                         'type': 'string',
-                        'description': 'The user utterance to be processed by the ${agentName.toLowerCase()} agent.',
+                        'description': 'The user utterance to be processed by the ${slug} agent.',
                     },
                 },
             },
         },
     })
-    def on_agent_call(self, utterance='Failed to send utterance to ${agentName.toLowerCase()} agent.'):
+    def on_agent_call(self, utterance='Failed to send utterance to ${slug} agent.'):
         return super().on_agent_call({"data": utterance})
 `;
 };
@@ -159,17 +163,18 @@ ${toolsRegistration}
  */
 const generateMainBlock = (agentNames, systemPromptText = '') => {
   const agentInstances = agentNames
-    .map(
-      (agentName) =>
-        `    ${agentName.toLowerCase()}_agent = ${agentName}Agent('${agentName.toLowerCase()}-llama3.2', '${agentName.toLowerCase()}-agent', node)`
-    )
+    .map((agentName) => {
+      const cls = agentName.endsWith('Agent') ? agentName : `${agentName}Agent`;
+      const slug = agentSlug(agentName);
+      return `    ${slug}_agent = ${cls}('${slug}-llama3.2', '${slug}-agent', node)`;
+    })
     .join('\n');
 
   const toolRegistrations = agentNames
-    .map(
-      (agentName) =>
-        `    OllamaHandler.registry.register_tool(${agentName.toLowerCase()}_agent.on_agent_call, 'call_${agentName.toLowerCase()}_agent')`
-    )
+    .map((agentName) => {
+      const slug = agentSlug(agentName);
+      return `    OllamaHandler.registry.register_tool(${slug}_agent.on_agent_call, 'call_${slug}_agent')`;
+    })
     .join('\n');
 
   // Escape triple-quotes so the system prompt text can't break the Python heredoc
@@ -192,7 +197,6 @@ ${toolRegistrations}
 
     OllamaHandler.init_subscriber()
     OllamaHandler.registry.register_tools([
-        homeassistant.toggle_oven,
         misc.speak,
     ])
 
@@ -281,7 +285,7 @@ router.post('/create-agent-models', async (req, res) => {
                 );
             });
 
-            const sanitizedAgentName = agentName.toLowerCase().replace(/[^a-zA-Z0-9_-]/g, '_');
+            const sanitizedAgentName = agentSlug(agentName).replace(/[^a-zA-Z0-9_-]/g, '_');
             const filename = `Modelfile-${date}-${sanitizedAgentName}`;
             const filePath = path.join(__dirname, '../../../models/agent_models', filename);
 
@@ -307,7 +311,7 @@ ${agentPrompt}
             });
 
             // Prepare the CLI command
-            const command = `ollama create ${sanitizedAgentName}-llama3.2 -f ${filePath}`;
+            const command = `ollama create ${sanitizedAgentName}-llama3.2 -f ${filePath}`;  // sanitizedAgentName already uses agentSlug
             console.log(`Executing command for agent ${agentName}:`, command);
 
             // Execute the CLI command

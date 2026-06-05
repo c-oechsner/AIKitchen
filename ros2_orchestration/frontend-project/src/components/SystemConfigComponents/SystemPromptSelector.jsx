@@ -3,21 +3,17 @@ import { BASE_API_URL } from '../../constants.js';
 
 export const SystemPromptSelector = ({
     systemPrompts,
-    selectedPromptIndex,
+    selectedPromptIndex,   // DB id (prop name kept for API compatibility)
     setSelectedPromptIndex,
     setIsCreatingPrompt,
     setSystemPrompts,
 }) => {
-    const handleDeletePrompt = async () => {
-        if (selectedPromptIndex === null || selectedPromptIndex < 0 || selectedPromptIndex >= systemPrompts.length) {
-            alert('Please select a valid system prompt to delete.');
-            return;
-        }
+    const selectedId = selectedPromptIndex;
+    const selectedPrompt = systemPrompts.find((p) => p.id === selectedId) || null;
 
-        // Find the selected prompt by its index
-        const selectedPrompt = systemPrompts[selectedPromptIndex];
+    const handleDeletePrompt = async () => {
         if (!selectedPrompt) {
-            alert('Selected system prompt not found.');
+            alert('Please select a valid system prompt to delete.');
             return;
         }
 
@@ -31,13 +27,9 @@ export const SystemPromptSelector = ({
             });
 
             if (response.ok) {
-                setSystemPrompts((prevPrompts) =>
-                    prevPrompts.filter((prompt) => prompt.id !== selectedPrompt.id)
-                );
-                alert('System prompt deleted successfully.');
-
-                // Reset the selected prompt index
+                setSystemPrompts((prev) => prev.filter((p) => p.id !== selectedPrompt.id));
                 setSelectedPromptIndex(null);
+                alert('System prompt deleted successfully.');
             } else {
                 const errorData = await response.json();
                 console.error('Error deleting system prompt:', errorData.error);
@@ -50,21 +42,17 @@ export const SystemPromptSelector = ({
     };
 
     const handlePromptChange = (event) => {
-        const selectedId = parseInt(event.target.value, 10);
-        const selectedIndex = systemPrompts.findIndex((prompt) => prompt.id === selectedId);
-        console.log('Selected System Prompt ID:', selectedId); // Debug log
-        setSelectedPromptIndex(selectedIndex);
+        const id = parseInt(event.target.value, 10);
+        setSelectedPromptIndex(isNaN(id) ? null : id);
     };
 
     return (
         <div className="flex flex-col gap-4">
             <h2 className="text-xl font-bold">System Prompts:</h2>
 
-            {/* Flex row for dropdown and button */}
             <div className="flex items-center gap-4">
-                {/* Dropdown for selecting a system prompt */}
                 <select
-                    value={systemPrompts[selectedPromptIndex]?.id || ''}
+                    value={selectedId ?? ''}
                     onChange={handlePromptChange}
                     className="p-2 border border-gray-300 rounded flex-1"
                 >
@@ -76,7 +64,6 @@ export const SystemPromptSelector = ({
                     ))}
                 </select>
 
-                {/* Button to create a new system prompt */}
                 <button
                     onClick={() => setIsCreatingPrompt(true)}
                     className="p-2 text-white bg-blue-500 rounded hover:bg-blue-600"
@@ -91,16 +78,13 @@ export const SystemPromptSelector = ({
                 </button>
             </div>
 
-            {/* Display the selected system prompt */}
             <div className="flex flex-col gap-2">
                 <label htmlFor="selectedPrompt" className="font-bold">
                     Selected Prompt:
                 </label>
                 <textarea
                     id="selectedPrompt"
-                    value={
-                        systemPrompts[selectedPromptIndex]?.prompt || ''
-                    } // Ensure the correct prompt text is displayed
+                    value={selectedPrompt?.prompt || ''}
                     readOnly
                     className="p-2 border border-gray-300 rounded h-24"
                 />

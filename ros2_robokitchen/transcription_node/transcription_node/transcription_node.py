@@ -10,7 +10,7 @@ import noisereduce as nr
 from transcription_node.config import Config
 from rclpy.node import Node
 from transformers import pipeline
-from std_msgs.msg import Float64MultiArray, String, Float64
+from std_msgs.msg import Float64MultiArray, String, Float64, Empty
 from datetime import datetime
 from ros2_custom_messages.msg import InteractionRequestMsg
 from ros2_globals.common.topic import INTERACTION_TOPICS
@@ -32,6 +32,7 @@ class AudioTranscriber(Node):
         self.declare_parameter("mic_id", 0)
         self.mic_id = self.get_parameter("mic_id").value
         self.get_logger().info(f"Using mic_id: {self.mic_id}")
+        self.start_time = None
 
         # we use the so called "Insanely Fast Whisper" model
         self._whisper_pipe = pipeline(
@@ -53,6 +54,7 @@ class AudioTranscriber(Node):
             InteractionRequestMsg, INTERACTION_TOPICS.REQUEST.value, 5
         )
         self._whisper_latency_pub = self.create_publisher(Float64, '/metrics/whisper_latency', 10)
+        self._transcription_start_pub = self.create_publisher(Float64, '/metrics/transcription_start', 10)
 
         # the unprocessed audio is stored in a buffer
         self.audio_buffer = collections.deque()
@@ -113,7 +115,12 @@ class AudioTranscriber(Node):
         """
         this function performs the transcription of the current audio buffer
         """
-        start_time = datetime.now()
+        if self.start_time:
+            self.get_logger().info("Received new input while transcribing. Discarding.")
+            return ""
+
+        # self._transcription_start_pub.publish(Empty())
+        self.start_time = datetime.now()
 
         # form one long array from buffered sub arrays
         audio = np.concatenate(list(self.audio_buffer), axis=0)
@@ -124,6 +131,7 @@ class AudioTranscriber(Node):
 
         if max_value < config["MIN_CI95_POWER"]:
             self.get_logger().info("No voice detected as it was too quiet")
+            self.start_time = None
             return ""
 
         # normalize audio levels to make the voices nice and loud
@@ -145,6 +153,7 @@ class AudioTranscriber(Node):
             self.get_logger().info(
                 "No voice detected as it was too quiet after filtering"
             )
+            self.start_time = None
             return ""
 
         # use whisper to transcribe the raw wav
@@ -159,11 +168,11 @@ class AudioTranscriber(Node):
 
         transcript = outputs["text"]
         end_time = datetime.now()
-        duration = (end_time - start_time).total_seconds()
+        duration = (end_time - self.start_time).total_seconds()
         self.get_logger().info(f"Duration for transcription: {duration:.3f}s")
-        msg = Float64()
-        msg.data = duration
-        self._whisper_latency_pub.publish(msg)
+        self._transcription_start_pub.publish(msg = Float64(data=self.start_time.timestamp()))
+        self._whisper_latency_pub.publish(msg = Float64(data=duration))
+        self.start_time = None
         return transcript
 
     """

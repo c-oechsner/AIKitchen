@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import queue
 import threading
 import time
 
@@ -32,10 +33,11 @@ class TtsNode(Node):
         self._mute_pub = self.create_publisher(String, f'mic/mic{mic_id}/mute', 10)
         self._kokoro_latency_pub = self.create_publisher(Float64, '/metrics/kokoro_latency', 10)
 
-        self._time_to_unmute = 0.0
+        # Single worker thread drains the queue so audio never overlaps
+        self._tts_queue = queue.Queue()
         self._stop = False
-        self._mute_thread = threading.Thread(target=self._mute_loop, daemon=True)
-        self._mute_thread.start()
+        self._worker = threading.Thread(target=self._worker_loop, daemon=True)
+        self._worker.start()
 
         self.get_logger().info('TTS node ready')
 
@@ -43,42 +45,45 @@ class TtsNode(Node):
         text = msg.data.strip()
         if not text:
             return
-        self.get_logger().info(f'Generating: {text}')
-        threading.Thread(target=self._generate_and_play, args=(text,), daemon=True).start()
+        self.get_logger().info(f'Queued: {text}')
+        self._tts_queue.put(text)
 
     def _on_voice(self, msg: String):
         self._voice = msg.data.strip()
         self.get_logger().info(f'Voice set to: {self._voice}')
 
+    def _worker_loop(self):
+        while not self._stop:
+            try:
+                text = self._tts_queue.get(timeout=0.5)
+            except queue.Empty:
+                continue
+            self._generate_and_play(text)
+            self._tts_queue.task_done()
+
     def _generate_and_play(self, text: str):
+        self._send_mute(True)
         try:
-            self._send_mute(True)
             _t0 = time.time()
             chunks = []
             for _, _, audio in self._pipeline(text, voice=self._voice, speed=1.0, split_pattern=r'\n+'):
                 chunks.append(audio)
             if not chunks:
+                self.get_logger().warn('TTS pipeline returned no audio.')
                 return
             audio = np.concatenate(chunks)
             _kokoro_duration = time.time() - _t0
             _m = Float64()
             _m.data = _kokoro_duration
             self._kokoro_latency_pub.publish(_m)
-            duration = len(audio) / SAMPLE_RATE
-            self._time_to_unmute = max(self._time_to_unmute, time.time() + duration)
             sd.play(audio, samplerate=SAMPLE_RATE)
             sd.wait()
         except Exception as e:
             self.get_logger().error(f'TTS failed: {e}')
             import traceback
             self.get_logger().error(traceback.format_exc())
-
-    def _mute_loop(self):
-        while not self._stop:
-            if self._time_to_unmute > 0 and time.time() > self._time_to_unmute:
-                self._time_to_unmute = 0.0
-                self._send_mute(False)
-            time.sleep(0.5)
+        finally:
+            self._send_mute(False)
 
     def _send_mute(self, mute: bool):
         msg = String()
@@ -88,7 +93,7 @@ class TtsNode(Node):
 
     def destroy_node(self):
         self._stop = True
-        self._mute_thread.join(timeout=2.0)
+        self._worker.join(timeout=2.0)
         super().destroy_node()
 
 

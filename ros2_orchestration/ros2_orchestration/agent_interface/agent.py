@@ -1,4 +1,5 @@
 import time
+import inspect
 from ollama import Client
 from std_msgs.msg import String, Float64
 from ros2_custom_messages.msg import InteractionRequestMsg
@@ -116,7 +117,15 @@ class Agent:
                     if self.node:
                         self.node.get_logger().info(f"Calling tool '{tool.function.name}'")
                     try:
-                        tool_call_result = function_to_call(**tool.function.arguments)
+                        valid = inspect.signature(function_to_call).parameters
+                        filtered = {k: v for k, v in tool.function.arguments.items() if k in valid}
+                        if len(filtered) < len(tool.function.arguments):
+                            ignored = set(tool.function.arguments) - set(filtered)
+                            if self.node:
+                                self.node.get_logger().warn(
+                                    f"Tool '{tool.function.name}': ignoring unexpected args {ignored}"
+                                )
+                        tool_call_result = function_to_call(**filtered)
                     except TypeError as e:
                         if self.node:
                             self.node.get_logger().error(
@@ -194,7 +203,13 @@ class SupervisorAgent(Agent):
 
     def to_llm(self):
         sub_tool_call_results = super().to_llm()
+        _t0 = time.time()
         response = client.chat(model=self.MODEL, messages=self.history)
+        _duration = time.time() - _t0
+        if self._ollama_latency_pub:
+            _m = Float64()
+            _m.data = _duration
+            self._ollama_latency_pub.publish(_m)
 
         payload = {
             'role': 'assistant',

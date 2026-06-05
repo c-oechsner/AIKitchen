@@ -89,15 +89,22 @@ def tool_source(tool_name):
     return 'misc'
 
 
+def _agent_slug(name):
+    """Strip trailing 'Agent' suffix: 'CookingAgent' → 'cooking', 'Light' → 'light'."""
+    if name.lower().endswith('agent'):
+        return name[:-5].lower()
+    return name.lower()
+
+
 def generate_agent_class(agent_name, tools):
-    class_name = agent_name.capitalize() + 'Agent'
+    class_name = agent_name if agent_name.endswith('Agent') else agent_name[0].upper() + agent_name[1:] + 'Agent'
     tool_lines = []
     for t in tools:
         src = tool_source(t)
         tool_lines.append(f'            {src}.{t},')
     tool_block = '\n'.join(tool_lines) if tool_lines else '            # no tools configured'
 
-    desc_name = agent_name.lower()
+    desc_name = _agent_slug(agent_name)
     return f'''\
 class {class_name}(Agent):
     def __init__(self, model, name, node=None):
@@ -110,7 +117,7 @@ class {class_name}(Agent):
         'type': 'function',
         'function': {{
             'name': 'call_{desc_name}_agent',
-            'description': 'Forward any {desc_name} request to the {desc_name} agent.',
+            'description': 'Forward {desc_name}-related requests to the {desc_name} agent. Only call this for {desc_name} tasks, not for unrelated requests.',
             'parameters': {{
                 'type': 'object',
                 'required': ['utterance'],
@@ -133,12 +140,15 @@ def generate_script(system_prompt, agents):
 
     agent_classes = '\n'.join(generate_agent_class(n, []) for n in agent_names)
 
+    def _class(n):
+        return n if n.endswith('Agent') else n[0].upper() + n[1:] + 'Agent'
+
     agent_instances = '\n'.join(
-        f"    {n.lower()}_agent = {n.capitalize()}Agent('{n.lower()}-{BASE_MODEL}', '{n.lower()}-agent', node)"
+        f"    {_agent_slug(n)}_agent = {_class(n)}('{_agent_slug(n)}-{BASE_MODEL}', '{_agent_slug(n)}-agent', node)"
         for n in agent_names
     )
     tool_regs = '\n'.join(
-        f"    OllamaHandler.registry.register_tool({n.lower()}_agent.on_agent_call, 'call_{n.lower()}_agent')"
+        f"    OllamaHandler.registry.register_tool({_agent_slug(n)}_agent.on_agent_call, 'call_{_agent_slug(n)}_agent')"
         for n in agent_names
     )
 
